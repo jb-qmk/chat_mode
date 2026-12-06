@@ -1,9 +1,49 @@
 # Chat Mode
 
-A QMK Community Module for convenient multiline input in AI chats and similar applications.
+**Write first. Send when you're ready.**
 
-Chat Mode is activated by pressing `Shift+Enter`. Subsequent Enter presses insert newlines instead of submitting the
-message.
+A QMK Community Module for multiline input in AI chats, messengers and similar applications.
+
+When switching between text editors, IDEs, AI assistants and messaging applications, muscle memory can become a problem.
+Sometimes Enter starts a new line, sometimes it sends the entire message. And Shift+Enter is not always what your
+fingers remember.
+
+Have you ever submitted an unfinished AI prompt or sent a message before you were ready?
+
+Chat Mode addresses exactly this problem.
+
+Press Shift+Enter once to start writing a multiline message. From that moment on, Enter inserts a new line, just as it
+does in a text editor. When your message is ready, press Ctrl+Enter or hold Enter to submit it.
+
+## Key features
+
+- **Natural multiline typing** — use Enter for newlines without having to remember Shift+Enter throughout the message.
+- **Deliberate submission** — press Ctrl+Enter or hold Enter when you are ready to send.
+- **Automatic activation** — the first Shift+Enter starts Chat Mode.
+- **Easy exit** — leave Chat Mode with Escape or Alt+Enter.
+- **Optional idle timeout** — automatically return to normal keyboard behavior after a configurable period of
+  inactivity.
+- **Persistent enable/disable setting** — turn the module on or off directly from your keyboard.
+- **No host-side dependencies** — works entirely in keyboard firmware, without application plugins or companion
+  software.
+
+## Installation
+
+Add the module to your QMK firmware repository or External Userspace:
+
+```bash
+git submodule add https://github.com/jb-qmk/chat_mode.git modules/jbanaszczyk/chat_mode
+```
+
+Enable it in your `keymap.json`:
+
+```json
+{
+  "modules": [
+    "jbanaszczyk/chat_mode"
+  ]
+}
+```
 
 ## Controls
 
