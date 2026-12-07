@@ -20,7 +20,7 @@ does in a text editor. When your message is ready, press Ctrl+Enter or hold Ente
 - **Natural multiline typing** — use Enter for newlines without having to remember Shift+Enter throughout the message.
 - **Deliberate submission** — press Ctrl+Enter or hold Enter when you are ready to send.
 - **Automatic activation** — the first Shift+Enter starts Chat Mode.
-- **Easy exit** — leave Chat Mode with Escape or Alt+Enter.
+- **Easy exit** — leave Chat Mode with Escape.
 - **Optional idle timeout** — automatically return to normal keyboard behavior after a configurable period of
   inactivity.
 - **Persistent enable/disable setting** — turn the module on or off directly from your keyboard.
@@ -53,7 +53,6 @@ Enable it in your `keymap.json`:
 | Shift+Enter | Insert newline                  |
 | Hold Enter  | Submit Enter and exit chat mode |
 | Ctrl+Enter  | Submit Enter and exit chat mode |
-| Alt+Enter   | Exit chat mode silently         |
 | Escape      | Exit chat mode and send Escape  |
 
 Outside Chat Mode, standard keyboard behavior is preserved, except for activation with `Shift+Enter`.

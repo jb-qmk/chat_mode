@@ -150,7 +150,6 @@ static bool process_captured_enter(keyevent_t event) {
 // While the message is being typed:
 //   Enter        tap = newline, hold = submit
 //   Ctrl+Enter   submit
-//   Alt+Enter    leave the multi-line message without sending anything
 static bool process_enter_press(keypos_t position) {
     const uint8_t mods = effective_mods();
 
@@ -173,12 +172,6 @@ static bool process_enter_press(keypos_t position) {
         capture_enter(position, ENTER_CONSUMED);
         release_ctrl();
         submit();
-        return false;
-    }
-
-    if (only_mods(mods, MOD_MASK_ALT)) {
-        capture_enter(position, ENTER_CONSUMED);
-        chat_mode_reset();
         return false;
     }
 
