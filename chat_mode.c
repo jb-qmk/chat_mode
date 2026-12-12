@@ -35,8 +35,6 @@ static void set_enabled(bool enable) {
 
     const uint8_t stored = enabled;
     eeconfig_update_chat_mode_datablock(&stored, 0, sizeof(stored));
-
-    dprintf("Chat mode: %d\n", enabled);
 }
 
 void chat_mode_on(void) {
