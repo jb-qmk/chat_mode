@@ -94,6 +94,9 @@ static void newline(void) {
 }
 
 static void capture_enter(keypos_t position, enter_state_t state) {
+#ifdef CAPS_WORD_ENABLE
+    caps_word_off();
+#endif
     enter_position = position;
     enter_state = state;
 }
