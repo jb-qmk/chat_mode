@@ -10,8 +10,8 @@ typedef enum {
     ENTER_CONSUMED, // captured and already acted upon, the key release is only swallowed
 } enter_state_t;
 
-static bool enabled = true; // persisted in EEPROM
-static bool active = false; // a multi-line message is being typed
+static bool module_enabled = true; // persisted in EEPROM
+static bool active = false;        // a multi-line message is being typed
 static enter_state_t enter_state = ENTER_IDLE;
 static keypos_t enter_position;
 static uint32_t enter_pressed_at;
@@ -26,12 +26,12 @@ void chat_mode_reset(void) {
 }
 
 static void set_enabled(bool enable) {
-    enabled = enable;
+    module_enabled = enable;
 
-    if (!enabled)
+    if (!module_enabled)
         chat_mode_reset();
 
-    const uint8_t stored = enabled;
+    const uint8_t stored = module_enabled;
     eeconfig_update_chat_mode_datablock(&stored, 0, sizeof(stored));
 }
 
@@ -44,11 +44,11 @@ void chat_mode_off(void) {
 }
 
 void chat_mode_toggle(void) {
-    set_enabled(!enabled);
+    set_enabled(!module_enabled);
 }
 
 bool chat_mode_is_enabled(void) {
-    return enabled;
+    return module_enabled;
 }
 
 bool chat_mode_is_active(void) {
@@ -183,7 +183,7 @@ bool process_record_chat_mode(uint16_t keycode, keyrecord_t* record) {
     if (!process_switch_keycode(keycode, record->event.pressed))
         return false;
 
-    if (!enabled)
+    if (!module_enabled)
         return true;
 
     if (!process_captured_enter(record->event))
@@ -219,7 +219,7 @@ void eeconfig_init_chat_mode_datablock(void) {
 void keyboard_post_init_chat_mode(void) {
     uint8_t stored;
     eeconfig_read_chat_mode_datablock(&stored, 0, sizeof(stored));
-    enabled = stored != 0;
+    module_enabled = stored != 0;
 
     keyboard_post_init_chat_mode_kb();
 }
