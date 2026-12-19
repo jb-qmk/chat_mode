@@ -5,8 +5,8 @@ ASSERT_COMMUNITY_MODULES_MIN_API_VERSION(1, 0, 0);
 
 // What happened to the Enter key that is physically held down right now.
 typedef enum {
-    ENTER_IDLE, // not captured, QMK handles it as usual
-    ENTER_PENDING, // captured, tap vs. hold is decided on key release
+    ENTER_IDLE,     // not captured, QMK handles it as usual
+    ENTER_PENDING,  // captured, tap vs. hold is decided on key release
     ENTER_CONSUMED, // captured and already acted upon, the key release is only swallowed
 } enter_state_t;
 
@@ -21,17 +21,15 @@ static uint32_t enter_pressed_at;
 void chat_mode_reset(void) {
     active = false;
 
-    if (enter_state == ENTER_PENDING) {
+    if (enter_state == ENTER_PENDING)
         enter_state = ENTER_CONSUMED;
-    }
 }
 
 static void set_enabled(bool enable) {
     enabled = enable;
 
-    if (!enabled) {
+    if (!enabled)
         chat_mode_reset();
-    }
 
     const uint8_t stored = enabled;
     eeconfig_update_chat_mode_datablock(&stored, 0, sizeof(stored));
@@ -107,15 +105,18 @@ static void capture_enter(keypos_t position, enter_state_t state) {
 static bool process_switch_keycode(uint16_t keycode, bool pressed) {
     switch (keycode) {
         case CHAT_MODE_ON:
-            if (pressed) chat_mode_on();
+            if (pressed)
+                chat_mode_on();
             return false;
 
         case CHAT_MODE_OFF:
-            if (pressed) chat_mode_off();
+            if (pressed)
+                chat_mode_off();
             return false;
 
         case CHAT_MODE_TOGGLE:
-            if (pressed) chat_mode_toggle();
+            if (pressed)
+                chat_mode_toggle();
             return false;
 
         default:
@@ -125,23 +126,20 @@ static bool process_switch_keycode(uint16_t keycode, bool pressed) {
 
 // The captured Enter comes back: on release a pending one resolves into newline (tap) or submit (hold).
 static bool process_captured_enter(keyevent_t event) {
-    if (enter_state == ENTER_IDLE || !KEYEQ(enter_position, event.key)) {
+    if (enter_state == ENTER_IDLE || !KEYEQ(enter_position, event.key))
         return true;
-    }
 
     const bool was_pending = enter_state == ENTER_PENDING;
     enter_state = ENTER_IDLE;
 
-    if (event.pressed) {
+    if (event.pressed)
         return true; // its release got lost; treat this as a fresh press
-    }
 
     if (was_pending) {
-        if (timer_elapsed32(enter_pressed_at) >= CHAT_MODE_TAPPING_TERM) {
+        if (timer_elapsed32(enter_pressed_at) >= CHAT_MODE_TAPPING_TERM)
             submit();
-        } else {
+        else
             newline();
-        }
     }
 
     return false;
@@ -159,9 +157,8 @@ static bool process_enter_press(keypos_t position) {
         return true;
     }
 
-    if (!active) {
+    if (!active)
         return true;
-    }
 
     if (mods == 0) {
         capture_enter(position, ENTER_PENDING);
@@ -179,26 +176,21 @@ static bool process_enter_press(keypos_t position) {
     return true;
 }
 
-bool process_record_chat_mode(uint16_t keycode, keyrecord_t *record) {
-    if (!process_record_chat_mode_kb(keycode, record)) {
+bool process_record_chat_mode(uint16_t keycode, keyrecord_t* record) {
+    if (!process_record_chat_mode_kb(keycode, record))
         return false;
-    }
 
-    if (!process_switch_keycode(keycode, record->event.pressed)) {
+    if (!process_switch_keycode(keycode, record->event.pressed))
         return false;
-    }
 
-    if (!enabled) {
+    if (!enabled)
         return true;
-    }
 
-    if (!process_captured_enter(record->event)) {
+    if (!process_captured_enter(record->event))
         return false;
-    }
 
-    if (!record->event.pressed) {
+    if (!record->event.pressed)
         return true;
-    }
 
     if (keycode == KC_ESC) {
         chat_mode_reset();
@@ -211,9 +203,8 @@ bool process_record_chat_mode(uint16_t keycode, keyrecord_t *record) {
         enter_state = ENTER_CONSUMED;
     }
 
-    if (keycode != KC_ENT) {
+    if (keycode != KC_ENT)
         return true;
-    }
 
     return process_enter_press(record->event.key);
 }
@@ -237,9 +228,8 @@ void keyboard_post_init_chat_mode(void) {
 void housekeeping_task_chat_mode(void) {
     housekeeping_task_chat_mode_kb();
 
-    if (active && last_input_activity_elapsed() >= CHAT_MODE_IDLE_TIMEOUT_MS) {
+    if (active && last_input_activity_elapsed() >= CHAT_MODE_IDLE_TIMEOUT_MS)
         chat_mode_reset();
-    }
 }
 #endif
 
