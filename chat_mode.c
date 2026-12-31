@@ -72,19 +72,24 @@ static bool only_mods(uint8_t mods, uint8_t mask) {
     return (mods & mask) && !(mods & ~mask);
 }
 
-static void release_ctrl(void) {
-    del_weak_mods(MOD_MASK_CTRL);
+static void submit(void) {
+    chat_mode_reset();
+    tap_code(KC_ENT);
+}
+
+// A Ctrl that is physically held stays held for the keys that follow, a one-shot Ctrl is used up.
+static void submit_without_ctrl(void) {
+    const uint8_t held_mods = get_mods();
 
 #ifndef NO_ACTION_ONESHOT
     del_oneshot_mods(MOD_MASK_CTRL);
 #endif
-
+    del_weak_mods(MOD_MASK_CTRL);
     unregister_mods(MOD_MASK_CTRL);
-}
 
-static void submit(void) {
-    chat_mode_reset();
-    tap_code(KC_ENT);
+    submit();
+
+    register_mods(held_mods);
 }
 
 static void newline(void) {
@@ -92,9 +97,6 @@ static void newline(void) {
 }
 
 static void capture_enter(keypos_t position, enter_state_t state) {
-#ifdef CAPS_WORD_ENABLE
-    caps_word_off();
-#endif
     enter_position = position;
     enter_state = state;
 }
@@ -168,8 +170,7 @@ static bool process_enter_press(keypos_t position) {
 
     if (only_mods(mods, MOD_MASK_CTRL)) {
         capture_enter(position, ENTER_CONSUMED);
-        release_ctrl();
-        submit();
+        submit_without_ctrl();
         return false;
     }
 
@@ -205,6 +206,12 @@ bool process_record_chat_mode(uint16_t keycode, keyrecord_t* record) {
 
     if (keycode != KC_ENT)
         return true;
+
+#ifdef CAPS_WORD_ENABLE
+    // Enter ends Caps Word. Let it end now: with CAPS_WORD_INVERT_ON_SHIFT a held Shift is invisible until then.
+    if (is_caps_word_on() && !process_caps_word(keycode, record))
+        return false;
+#endif
 
     return process_enter_press(record->event.key);
 }
