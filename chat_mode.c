@@ -3,6 +3,22 @@
 
 ASSERT_COMMUNITY_MODULES_MIN_API_VERSION(1, 0, 0);
 
+#if defined(CONSOLE_ENABLE) && defined(CHAT_MODE_DEBUG)
+#    define debug_log(format, ...) dprintf("chat_mode: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_log(format, ...) \
+        do {                         \
+        } while (0)
+#endif
+
+#if defined(CONSOLE_ENABLE)
+#    define debug_warning(format, ...) dprintf("chat_mode: warning: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_warning(format, ...) \
+        do {                             \
+        } while (0)
+#endif
+
 // What happened to the Enter key that is physically held down right now.
 typedef enum {
     ENTER_IDLE,     // not captured, QMK handles it as usual
@@ -19,6 +35,8 @@ static uint32_t enter_pressed_at;
 // ---- Public API ----------------------------------------------------------------------------------
 
 void chat_mode_reset(void) {
+    if (active)
+        debug_log("message ended");
     active = false;
 
     if (enter_state == ENTER_PENDING)
@@ -27,6 +45,7 @@ void chat_mode_reset(void) {
 
 static void set_enabled(bool enable) {
     module_enabled = enable;
+    debug_log("%s", module_enabled ? "enabled" : "disabled");
 
     if (!module_enabled)
         chat_mode_reset();
@@ -73,6 +92,7 @@ static bool only_mods(uint8_t mods, uint8_t mask) {
 }
 
 static void submit(void) {
+    debug_log("submit");
     chat_mode_reset();
     tap_code(KC_ENT);
 }
@@ -93,6 +113,7 @@ static void submit_without_ctrl(void) {
 }
 
 static void newline(void) {
+    debug_log("new line");
     tap_code16(S(KC_ENT));
 }
 
@@ -155,6 +176,8 @@ static bool process_enter_press(keypos_t position) {
     const uint8_t mods = effective_mods();
 
     if (only_mods(mods, MOD_MASK_SHIFT)) {
+        if (!active)
+            debug_log("message started");
         active = true;
         return true;
     }

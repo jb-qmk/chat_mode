@@ -10,3 +10,6 @@
 #ifndef CHAT_MODE_IDLE_TIMEOUT_MS
 #    define CHAT_MODE_IDLE_TIMEOUT_MS 0
 #endif
+
+// Needs CONSOLE_ENABLE
+// #define CHAT_MODE_DEBUG
